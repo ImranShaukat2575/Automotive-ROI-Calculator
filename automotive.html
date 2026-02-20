@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Automotive Launch ROI Tool (Sales + Aftersales)</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f1a2f;
+      --panel2:#0c162b;
+      --text:#e8eefc;
+      --muted:#9fb0d0;
+      --line:#233457;
+      --good:#2ee59d;
+      --bad:#ff5c7a;
+      --warn:#ffd166;
+      --btn:#1f3b7a;
+      --btn2:#163060;
+      --chip:#12264a;
+      --input:#0b1733;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 600px at 20% 10%, #172a55 0%, transparent 60%),
+                  radial-gradient(900px 500px at 85% 20%, #1a3d6e 0%, transparent 55%),
+                  linear-gradient(180deg, var(--bg), #070b14 70%);
+      color:var(--text);
+    }
+    header{
+      padding:24px 18px 8px;
+      max-width:1200px;
+      margin:0 auto;
+    }
+    h1{
+      margin:0 0 6px;
+      font-size:22px;
+      letter-spacing:.2px;
+    }
+    header p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+    .wrap{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px 18px 36px;
+      display:grid;
+      grid-template-columns: 420px 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){
+      .wrap{grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, var(--panel), var(--panel2));
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .card .head h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+      color:#dbe6ff;
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .badge{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+    }
+    .body{ padding:14px; }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .grid3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px; }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+
+    label{
+      display:block;
+      font-size:12px;
+      color: var(--muted);
+      margin:0 0 6px;
+    }
+    input, select{
+      width:100%;
+      background: var(--input);
+      color: var(--text);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 12px;
+      padding:10px 10px;
+      outline:none;
+      font-size:13px;
+    }
+    input:focus, select:focus{
+      border-color: rgba(90,160,255,.7);
+      box-shadow: 0 0 0 3px rgba(90,160,255,.18);
+    }
+    .small{ font-size:11px; color:var(--muted); margin-top:6px; line-height:1.35; }
+
+    .sectionTitle{
+      font-size:12px;
+      color:#cfe0ff;
+      margin:10px 0 8px;
+      letter-spacing:.2px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.06);
+      margin:12px 0;
+    }
+
+    button{
+      background: linear-gradient(180deg, var(--btn), var(--btn2));
+      color:#eaf2ff;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 14px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+    }
+    button:hover{ filter:brightness(1.05); }
+    button:active{ transform: translateY(1px); }
+    .btnGhost{
+      background: transparent;
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--muted);
+      font-weight:600;
+    }
+
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+    .chip{
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      color: var(--muted);
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip.active{
+      background: rgba(90,160,255,.18);
+      border-color: rgba(90,160,255,.4);
+      color:#dbe9ff;
+    }
+
+    .kpiGrid{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 980px){
+      .kpiGrid{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi{
+      padding:12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .kpi .t{ font-size:11px; color: var(--muted); margin-bottom:6px; }
+    .kpi .v{ font-size:18px; font-weight:800; letter-spacing:.2px; }
+    .kpi .s{ font-size:11px; color: var(--muted); margin-top:6px; }
+    .good{ color: var(--good); }
+    .bad{ color: var(--bad); }
+    .warn{ color: var(--warn); }
+
+    .tableWrap{
+      overflow:auto;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width: 880px;
+    }
+    th, td{
+      text-align:right;
+      padding:10px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    th{
+      position:sticky;
+      top:0;
+      background: rgba(10,18,35,.95);
+      z-index:1;
+      color:#cfe0ff;
+      font-weight:700;
+    }
+    td:first-child, th:first-child{ text-align:left; }
+    tr:hover td{ background: rgba(90,160,255,.06); }
+
+    .chart{
+      height:140px;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      padding:10px;
+      overflow:hidden;
+    }
+    .chart svg{ width:100%; height:100%; display:block; }
+    .footNote{
+      color: var(--muted);
+      font-size:11px;
+      line-height:1.4;
+      margin-top:10px;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Automotive Launch ROI Tool (Sales + Aftersales)</h1>
+  <p>Enter your launch investment, monthly costs, and ramp-up assumptions. The tool estimates monthly P&L + cashflow and shows ROI, payback, break-even, and NPV.</p>
+</header>
+
+<div class="wrap">
+  <!-- LEFT: Inputs -->
+  <div class="card">
+    <div class="head">
+      <h2>Inputs</h2>
+      <span class="badge" id="scenarioBadge">Scenario: Base</span>
+    </div>
+    <div class="body">
+
+      <div class="sectionTitle">Scenario</div>
+      <div class="chips" id="scenarioChips">
+        <div class="chip" data-s="conservative">Conservative</div>
+        <div class="chip active" data-s="base">Base</div>
+        <div class="chip" data-s="optimistic">Optimistic</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">General</div>
+      <div class="grid">
+        <div>
+          <label>Currency</label>
+          <select id="currency">
+            <option value="OMR">OMR</option>
+            <option value="USD">USD</option>
+            <option value="AED">AED</option>
+            <option value="SAR">SAR</option>
+            <option value="QAR">QAR</option>
+            <option value="BHD">BHD</option>
+            <option value="KWD">KWD</option>
+          </select>
+        </div>
+        <div>
+          <label>Projection Months</label>
+          <input id="months" type="number" min="6" max="60" step="1" value="24" />
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Discount Rate (Annual %) for NPV</label>
+          <input id="discountRate" type="number" min="0" step="0.1" value="10" />
+          <div class="small">Optional. Set 0 if you don’t want NPV.</div>
+        </div>
+        <div>
+          <label>Ramp-up Shape</label>
+          <select id="rampShape">
+            <option value="linear">Linear</option>
+            <option value="sCurve" selected>S-Curve (realistic)</option>
+            <option value="fastStart">Fast start</option>
+          </select>
+          <div class="small">How quickly volumes reach the “Target Monthly” numbers.</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">One-time Launch Investment (CapEx)</div>
+      <div class="grid">
+        <div>
+          <label>Showroom Setup</label>
+          <input id="capex_showroom" type="number" min="0" step="1" value="45000" />
+        </div>
+        <div>
+          <label>Workshop Setup & Tools</label>
+          <input id="capex_workshop" type="number" min="0" step="1" value="70000" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Initial Parts Inventory</label>
+          <input id="capex_parts" type="number" min="0" step="1" value="50000" />
+        </div>
+        <div>
+          <label>IT / DMS / Equipment</label>
+          <input id="capex_it" type="number" min="0" step="1" value="12000" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Launch Marketing (One-time)</label>
+          <input id="capex_marketing" type="number" min="0" step="1" value="8000" />
+        </div>
+        <div>
+          <label>Other One-time Costs</label>
+          <input id="capex_other" type="number" min="0" step="1" value="6000" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">Monthly Fixed Costs (OpEx)</div>
+      <div class="grid">
+        <div>
+          <label>Payroll (Sales + Service + Admin)</label>
+          <input id="opex_payroll" type="number" min="0" step="1" value="18000" />
+        </div>
+        <div>
+          <label>Rent / Facilities</label>
+          <input id="opex_rent" type="number" min="0" step="1" value="5500" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Utilities (Power/Water/Internet)</label>
+          <input id="opex_util" type="number" min="0" step="1" value="1200" />
+        </div>
+        <div>
+          <label>Monthly Marketing</label>
+          <input id="opex_mkt" type="number" min="0" step="1" value="1500" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Insurance / Licenses / Compliance</label>
+          <input id="opex_ins" type="number" min="0" step="1" value="700" />
+        </div>
+        <div>
+          <label>Other Monthly Overheads</label>
+          <input id="opex_other" type="number" min="0" step="1" value="900" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">Sales Assumptions</div>
+      <div class="grid">
+        <div>
+          <label>Target Vehicles Sold / Month</label>
+          <input id="sales_units" type="number" min="0" step="1" value="35" />
+        </div>
+        <div>
+          <label>Gross Margin / Vehicle</label>
+          <input id="sales_margin_per_unit" type="number" min="0" step="1" value="650" />
+          <div class="small">Margin after discount & cost (exclude F&I and accessories).</div>
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>F&amp;I / Commission per Vehicle</label>
+          <input id="sales_fi_per_unit" type="number" min="0" step="1" value="120" />
+        </div>
+        <div>
+          <label>Accessories Profit per Vehicle</label>
+          <input id="sales_acc_profit_per_unit" type="number" min="0" step="1" value="85" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Sales Variable Cost (% of Sales Gross Profit)</label>
+          <input id="sales_var_pct" type="number" min="0" step="0.1" value="8" />
+          <div class="small">Example: incentives, delivery cost, sales supplies.</div>
+        </div>
+        <div>
+          <label>Ramp-up Months to Reach Target</label>
+          <input id="sales_ramp_months" type="number" min="1" step="1" value="6" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">Aftersales Assumptions</div>
+      <div class="grid">
+        <div>
+          <label>Target Labor Hours Sold / Month</label>
+          <input id="as_hours" type="number" min="0" step="1" value="520" />
+        </div>
+        <div>
+          <label>Labor Rate (per hour)</label>
+          <input id="as_labor_rate" type="number" min="0" step="0.1" value="18" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Parts Sales / Month (Revenue)</label>
+          <input id="as_parts_rev" type="number" min="0" step="1" value="22000" />
+        </div>
+        <div>
+          <label>Parts Gross Margin (%)</label>
+          <input id="as_parts_margin_pct" type="number" min="0" step="0.1" value="22" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Service Contracts / Month (Profit)</label>
+          <input id="as_contract_profit" type="number" min="0" step="1" value="900" />
+        </div>
+        <div>
+          <label>Warranty / Internal Recovery (Profit)</label>
+          <input id="as_warranty_profit" type="number" min="0" step="1" value="600" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>Aftersales Variable Cost (% of Aftersales Gross Profit)</label>
+          <input id="as_var_pct" type="number" min="0" step="0.1" value="10" />
+          <div class="small">Example: consumables, subcontract, technician incentives.</div>
+        </div>
+        <div>
+          <label>Ramp-up Months to Reach Target</label>
+          <input id="as_ramp_months" type="number" min="1" step="1" value="8" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="row">
+        <button id="calcBtn">Calculate</button>
+        <button id="resetBtn" class="btnGhost">Reset Defaults</button>
+        <button id="csvBtn" class="btnGhost">Export CSV</button>
+      </div>
+
+      <div class="footNote">
+        Tip: Start with “Base”, then adjust to your realistic targets. The biggest levers are: <b>units sold</b>, <b>margin/vehicle</b>, <b>labor hours sold</b>, and <b>parts margin</b>.
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Results -->
+  <div class="card">
+    <div class="head">
+      <h2>Results</h2>
+      <span class="badge" id="lastCalc">Not calculated yet</span>
+    </div>
+    <div class="body">
+
+      <div class="kpiGrid">
+        <div class="kpi">
+          <div class="t">Total Launch Investment (CapEx)</div>
+          <div class="v" id="k_capex">–</div>
+          <div class="s">One-time</div>
+        </div>
+        <div class="kpi">
+          <div class="t">Average Monthly Net Profit</div>
+          <div class="v" id="k_avg_net">–</div>
+          <div class="s">Across projection period</div>
+        </div>
+        <div class="kpi">
+          <div class="t">ROI % (Total Net / CapEx)</div>
+          <div class="v" id="k_roi">–</div>
+          <div class="s">Over projection period</div>
+        </div>
+        <div class="kpi">
+          <div class="t">Payback Period</div>
+          <div class="v" id="k_payback">–</div>
+          <div class="s">Months to recover CapEx</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="kpiGrid">
+        <div class="kpi">
+          <div class="t">Break-even Month</div>
+          <div class="v" id="k_breakeven">–</div>
+          <div class="s">Cumulative cashflow turns positive</div>
+        </div>
+        <div class="kpi">
+          <div class="t">NPV</div>
+          <div class="v" id="k_npv">–</div>
+          <div class="s">Using discount rate</div>
+        </div>
+        <div class="kpi">
+          <div class="t">Total Sales Gross Profit</div>
+          <div class="v" id="k_sales_gp">–</div>
+          <div class="s">Across projection</div>
+        </div>
+        <div class="kpi">
+          <div class="t">Total Aftersales Gross Profit</div>
+          <div class="v" id="k_as_gp">–</div>
+          <div class="s">Across projection</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid">
+        <div>
+          <div class="sectionTitle">Net Profit Trend</div>
+          <div class="chart" id="chartNet"></div>
+        </div>
+        <div>
+          <div class="sectionTitle">Cumulative Cashflow</div>
+          <div class="chart" id="chartCum"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sectionTitle">Monthly Table</div>
+      <div class="tableWrap">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Sales GP</th>
+              <th>Aftersales GP</th>
+              <th>Total GP</th>
+              <th>Fixed Costs</th>
+              <th>Variable Costs</th>
+              <th>Net Profit</th>
+              <th>Cumulative Cashflow</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="footNote">
+        Notes:
+        <ul>
+          <li>This is a planning ROI model (not an accounting statement).</li>
+          <li>CapEx is paid in Month 0 and cashflow starts negative.</li>
+          <li>Variable costs are applied as a % of gross profit to keep it simple (you can refine later).</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // -----------------------------
+  // Helpers
+  // -----------------------------
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n, ccy) => {
+    if (!isFinite(n)) return "–";
+    const abs = Math.abs(n);
+    const sign = n < 0 ? "-" : "";
+    // compact for big numbers
+    const compact = (x) => {
+      if (x >= 1e9) return (x/1e9).toFixed(2) + "B";
+      if (x >= 1e6) return (x/1e6).toFixed(2) + "M";
+      if (x >= 1e3) return (x/1e3).toFixed(2) + "K";
+      return x.toFixed(0);
+    };
+    // show full for small values
+    const body = abs < 100000 ? abs.toLocaleString(undefined,{maximumFractionDigits:0}) : compact(abs);
+    return `${sign}${body} ${ccy}`;
+  };
+  const fmt2 = (n, ccy) => {
+    if (!isFinite(n)) return "–";
+    return `${n.toLocaleString(undefined,{maximumFractionDigits:2})} ${ccy}`;
+  };
+  const pct = (n) => isFinite(n) ? (n*100).toFixed(1) + "%" : "–";
+
+  function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+
+  // Ramp functions: returns 0..1 for month index (1-based)
+  function rampFactor(m, rampMonths, shape){
+    if (rampMonths <= 1) return 1;
+    const t = clamp((m-1)/(rampMonths-1), 0, 1); // 0..1
+    if (shape === "linear") return t;
+    if (shape === "fastStart") return Math.pow(t, 0.65);
+    // sCurve
+    // smoothstep-like curve
+    return t*t*(3 - 2*t);
+  }
+
+  function svgLineChart(values, options){
+    const w = 520, h = 140;
+    const pad = 10;
+    const minV = Math.min(...values, 0);
+    const maxV = Math.max(...values, 0);
+    const span = (maxV - minV) || 1;
+    const x = (i) => pad + (i/(values.length-1 || 1)) * (w - pad*2);
+    const y = (v) => pad + (1 - ((v - minV)/span)) * (h - pad*2);
+    let d = "";
+    values.forEach((v,i) => d += (i===0 ? "M":"L") + x(i) + " " + y(v) + " ");
+    const zeroY = y(0);
+
+    return `
+      <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <rect x="0" y="0" width="${w}" height="${h}" fill="rgba(0,0,0,0)" />
+        <line x1="${pad}" y1="${zeroY}" x2="${w-pad}" y2="${zeroY}" stroke="rgba(255,255,255,.12)" stroke-width="1" />
+        <path d="${d}" fill="none" stroke="rgba(90,160,255,.85)" stroke-width="2" />
+        <circle cx="${x(values.length-1)}" cy="${y(values[values.length-1])}" r="3.5" fill="rgba(90,160,255,.95)" />
+      </svg>
+    `;
+  }
+
+  function download(filename, text) {
+    const el = document.createElement('a');
+    el.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+    el.setAttribute('download', filename);
+    el.style.display = 'none';
+    document.body.appendChild(el);
+    el.click();
+    document.body.removeChild(el);
+  }
+
+  // -----------------------------
+  // Scenario presets (multipliers)
+  // Conservative: -15% volume, -10% margins, +8% fixed costs
+  // Optimistic: +15% volume, +10% margins, -3% fixed costs
+  // -----------------------------
+  const scenarioMultipliers = {
+    conservative: { vol: 0.85, margin: 0.90, fixed: 1.08 },
+    base:         { vol: 1.00, margin: 1.00, fixed: 1.00 },
+    optimistic:   { vol: 1.15, margin: 1.10, fixed: 0.97 },
+  };
+
+  let scenario = "base";
+
+  function setScenario(s){
+    scenario = s;
+    // update chips UI
+    document.querySelectorAll("#scenarioChips .chip").forEach(c=>{
+      c.classList.toggle("active", c.dataset.s === s);
+    });
+    $("scenarioBadge").textContent = "Scenario: " + (s[0].toUpperCase()+s.slice(1));
+    // auto-calc for convenience
+    calculate();
+  }
+
+  // -----------------------------
+  // Defaults snapshot (for reset)
+  // -----------------------------
+  const defaultValues = {};
+  [
+    "currency","months","discountRate","rampShape",
+    "capex_showroom","capex_workshop","capex_parts","capex_it","capex_marketing","capex_other",
+    "opex_payroll","opex_rent","opex_util","opex_mkt","opex_ins","opex_other",
+    "sales_units","sales_margin_per_unit","sales_fi_per_unit","sales_acc_profit_per_unit","sales_var_pct","sales_ramp_months",
+    "as_hours","as_labor_rate","as_parts_rev","as_parts_margin_pct","as_contract_profit","as_warranty_profit","as_var_pct","as_ramp_months"
+  ].forEach(id=> defaultValues[id] = $(id).value);
+
+  function resetDefaults(){
+    Object.keys(defaultValues).forEach(id => $(id).value = defaultValues[id]);
+    setScenario("base");
+    calculate();
+  }
+
+  // -----------------------------
+  // Core calculation
+  // -----------------------------
+  function num(id){ return parseFloat($(id).value || "0"); }
+
+  function calculate(){
+    const ccy = $("currency").value;
+    const nMonths = clamp(Math.floor(num("months")), 6, 60);
+    $("months").value = nMonths;
+
+    const discAnnual = Math.max(0, num("discountRate")) / 100;
+    const discMonthly = discAnnual > 0 ? Math.pow(1 + discAnnual, 1/12) - 1 : 0;
+    const shape = $("rampShape").value;
+
+    const mult = scenarioMultipliers[scenario];
+
+    // CapEx
+    const capex =
+      num("capex_showroom") + num("capex_workshop") + num("capex_parts") +
+      num("capex_it") + num("capex_marketing") + num("capex_other");
+
+    // Fixed OpEx (scenario affects fixed)
+    const fixed =
+      (num("opex_payroll") + num("opex_rent") + num("opex_util") +
+       num("opex_mkt") + num("opex_ins") + num("opex_other")) * mult.fixed;
+
+    // Sales targets
+    const salesUnitsTarget = num("sales_units") * mult.vol;
+    const salesRampMonths = Math.max(1, Math.floor(num("sales_ramp_months")));
+    const marginPerUnit = num("sales_margin_per_unit") * mult.margin;
+    const fiPerUnit = num("sales_fi_per_unit") * mult.margin;
+    const accProfitPerUnit = num("sales_acc_profit_per_unit") * mult.margin;
+    const salesVarPct = Math.max(0, num("sales_var_pct")) / 100;
+
+    // Aftersales targets
+    const asHoursTarget = num("as_hours") * mult.vol;
+    const asRampMonths = Math.max(1, Math.floor(num("as_ramp_months")));
+    const laborRate = num("as_labor_rate") * mult.margin;
+    const partsRevTarget = num("as_parts_rev") * mult.vol;
+    const partsMarginPct = Math.max(0, num("as_parts_margin_pct")) / 100;
+    const contractProfit = num("as_contract_profit") * mult.margin;
+    const warrantyProfit = num("as_warranty_profit") * mult.margin;
+    const asVarPct = Math.max(0, num("as_var_pct")) / 100;
+
+    // Monthly arrays
+    const rows = [];
+    let cum = -capex; // Month 0 cash out
+    let breakevenMonth = null;
+
+    let totalSalesGP = 0;
+    let totalAsGP = 0;
+    let totalNet = 0;
+
+    const netSeries = [];
+    const cumSeries = [];
+
+    for (let m=1; m<=nMonths; m++){
+      // ramp factors
+      const rfSales = rampFactor(m, salesRampMonths, shape);
+      const rfAS = rampFactor(m, asRampMonths, shape);
+
+      // Sales GP
+      const units = salesUnitsTarget * rfSales;
+      const salesGP = units * (marginPerUnit + fiPerUnit + accProfitPerUnit);
+
+      // Aftersales GP
+      const laborGP = (asHoursTarget * rfAS) * laborRate; // treated as GP (labor is high margin; variable costs handled separately)
+      const partsGP = (partsRevTarget * rfAS) * partsMarginPct;
+      const otherGP = (contractProfit + warrantyProfit) * rfAS;
+      const asGP = laborGP + partsGP + otherGP;
+
+      const totalGP = salesGP + asGP;
+
+      // variable costs as % of GP
+      const varSales = salesGP * salesVarPct;
+      const varAS = asGP * asVarPct;
+      const varTotal = varSales + varAS;
+
+      const net = totalGP - fixed - varTotal;
+
+      cum += net;
+
+      if (breakevenMonth === null && cum >= 0){
+        breakevenMonth = m;
+      }
+
+      totalSalesGP += salesGP;
+      totalAsGP += asGP;
+      totalNet += net;
+
+      rows.push({
+        month: m,
+        salesGP, asGP, totalGP,
+        fixed, varTotal, net, cum
+      });
+
+      netSeries.push(net);
+      cumSeries.push(cum);
+    }
+
+    // KPIs
+    const avgNet = totalNet / nMonths;
+    const roi = capex > 0 ? (totalNet / capex) : NaN;
+
+    // Payback: first month cumulative >= 0 (same as breakevenMonth)
+    const payback = breakevenMonth ? `${breakevenMonth} months` : "Not reached";
+
+    // NPV
+    let npv = -capex;
+    if (discMonthly > 0){
+      rows.forEach(r=>{
+        npv += r.net / Math.pow(1 + discMonthly, r.month);
+      });
+    } else {
+      npv = -capex + totalNet;
+    }
+
+    // Update UI
+    $("k_capex").textContent = fmt(capex, ccy);
+    $("k_avg_net").textContent = fmt(avgNet, ccy);
+    $("k_roi").textContent = isFinite(roi) ? (roi*100).toFixed(1) + "%" : "–";
+    $("k_payback").textContent = payback;
+
+    $("k_breakeven").textContent = breakevenMonth ? `Month ${breakevenMonth}` : "Not reached";
+    $("k_npv").textContent = fmt2(npv, ccy);
+    $("k_sales_gp").textContent = fmt(totalSalesGP, ccy);
+    $("k_as_gp").textContent = fmt(totalAsGP, ccy);
+
+    // Color hints
+    const roiEl = $("k_roi");
+    roiEl.className = "v " + (roi >= 0.4 ? "good" : roi >= 0.15 ? "warn" : "bad");
+    const avgEl = $("k_avg_net");
+    avgEl.className = "v " + (avgNet >= 0 ? "good" : "bad");
+    const npvEl = $("k_npv");
+    npvEl.className = "v " + (npv >= 0 ? "good" : "bad");
+
+    // Charts
+    $("chartNet").innerHTML = svgLineChart(netSeries, {});
+    $("chartCum").innerHTML = svgLineChart(cumSeries, {});
+
+    // Table
+    const tb = $("tbl").querySelector("tbody");
+    tb.innerHTML = "";
+    rows.forEach(r=>{
+      const tr = document.createElement("tr");
+      const cells = [
+        `Month ${r.month}`,
+        fmt(r.salesGP, ccy),
+        fmt(r.asGP, ccy),
+        fmt(r.totalGP, ccy),
+        fmt(r.fixed, ccy),
+        fmt(r.varTotal, ccy),
+        fmt(r.net, ccy),
+        fmt(r.cum, ccy),
+      ];
+      cells.forEach((txt, i)=>{
+        const td = document.createElement("td");
+        td.textContent = txt;
+        if (i===0) td.style.textAlign = "left";
+        if (i===6) td.style.fontWeight = "800";
+        if (i===6) td.style.color = (r.net >= 0) ? "rgba(46,229,157,.95)" : "rgba(255,92,122,.95)";
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+
+    const now = new Date();
+    $("lastCalc").textContent = "Calculated: " + now.toLocaleString();
+
+    // store for CSV export
+    window.__ROI_ROWS__ = rows;
+    window.__ROI_META__ = { ccy, capex, fixed, nMonths, scenario };
+  }
+
+  // -----------------------------
+  // CSV Export
+  // -----------------------------
+  function exportCSV(){
+    const rows = window.__ROI_ROWS__ || [];
+    const meta = window.__ROI_META__ || { ccy: $("currency").value };
+    if (!rows.length){
+      alert("Please calculate first.");
+      return;
+    }
+    const ccy = meta.ccy;
+    const lines = [];
+    lines.push(["Month","Sales_GP","Aftersales_GP","Total_GP","Fixed_Costs","Variable_Costs","Net_Profit","Cumulative_Cashflow","Currency","Scenario"].join(","));
+    rows.forEach(r=>{
+      lines.push([
+        r.month,
+        r.salesGP.toFixed(2),
+        r.asGP.toFixed(2),
+        r.totalGP.toFixed(2),
+        r.fixed.toFixed(2),
+        r.varTotal.toFixed(2),
+        r.net.toFixed(2),
+        r.cum.toFixed(2),
+        ccy,
+        meta.scenario
+      ].join(","));
+    });
+    download(`automotive_roi_${meta.scenario}_${rows.length}m.csv`, lines.join("\n"));
+  }
+
+  // -----------------------------
+  // Events
+  // -----------------------------
+  $("calcBtn").addEventListener("click", calculate);
+  $("resetBtn").addEventListener("click", resetDefaults);
+  $("csvBtn").addEventListener("click", exportCSV);
+
+  document.querySelectorAll("#scenarioChips .chip").forEach(ch=>{
+    ch.addEventListener("click", ()=> setScenario(ch.dataset.s));
+  });
+
+  // auto-calc on load
+  calculate();
+})();
+</script>
+</body>
+</html>
